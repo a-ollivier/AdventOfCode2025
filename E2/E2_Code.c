@@ -4,39 +4,54 @@
 #include <math.h>
 #include <string.h>
 
-int ModuloPos(int pos){
-    return ((pos%100)+100)%100; //Fonction qui permet de garder la position entre 0 et 99, en utilisant le modulo pour gérer les dépassements et les valeurs négatives
+void getID(char ID[], FILE *FICHIER){
+    int c;
+    long long i=0;
+    while ((c = fgetc(FICHIER)) != EOF && (c != '-') && (c != ',')){
+        ID[i] = (char)c;
+        i++;
     }
+    ID[i]='\0';
+}
 
-int main(){
-    int pos = 50;                                                   //position initiale
-    char ligne[256];                                                //ligne de lecture du fichier
-    int mdp = 0;                                                    //mot de passe initialisé à 0
-    FILE *FICHIER = fopen("E2.txt", "r");                           //FICHIER qu'on ouvre "E1.txt" en mode reading
-    if (FICHIER == NULL){                                           //si le fichier n'est pas ouvert correctement, on affiche " erreur " et on quitte le programme.
+void verifID(char ID1[], char ID2[], long long *SommeID){
+    long long debut = strtoll(ID1, NULL, 10);
+    long long fin = strtoll(ID2, NULL, 10);
+    char chaine[32];
+    for (long long id = debut; id <= fin; id++){
+        sprintf(chaine, "%lld", id);
+        int taille_chaine = strlen(chaine);
+        if (taille_chaine % 2 != 0){
+            continue;
+        }
+        if (strncmp(chaine, chaine + taille_chaine / 2, taille_chaine / 2) ==0){
+            *SommeID += id;
+        }
+    }
+}
+
+int main(void){
+
+    FILE *FICHIER = fopen("E2.txt", "r");                           
+    if (FICHIER == NULL){                                     
         printf("Erreur lecture fichier");
         return 1;
         }
-    while (fgets(ligne, sizeof(ligne), FICHIER) != NULL) {          //tant que la lecture du fichier n'est pas terminée, on lit chaque ligne du fichier
-        int valeur_ligne = atoi(ligne + 1);                         //On ne prend que le nombre après R ou L
-        int ancienne_pos = pos;
-        int compteur = 0;                                          
-        if (ligne[0] == 'R'){                                       //Si la ligne commence par R, on ajoute la valeur à pos
-            compteur = (ancienne_pos + valeur_ligne)/100;           //On calcule le nombre de passages par 100
-            pos = ModuloPos(ancienne_pos + valeur_ligne);           //On met à jour pos pour qu'il reste entre 0 et 99
-        }
-        else if (ligne[0] == 'L'){                                  //Si la ligne commence par L, on soutrait la valeur à pos
-            if (ancienne_pos > 0 && valeur_ligne >= ancienne_pos){                       // Si la valeur à soustraire est plus grande que l'ancienne position, on calcule le nombre de passages par 100}
-                compteur = 1 + (valeur_ligne - ancienne_pos) / 100;  //On calcule le nombre de passages par 100
-            }
-            else if (ancienne_pos == 0){
-                compteur = valeur_ligne / 100;
-            } 
-            pos = ModuloPos(ancienne_pos - valeur_ligne);
-        }
-        mdp += compteur;                                            //On ajoute le nombre de passages par 100 au mot de passe
-        }
-    fclose(FICHIER);                                                //On ferme le fichier après lecture
-    printf(" le mot de passe est : %d\n", mdp);                     //On affiche le mdp
-    return 0;                                                       //On quitte le programme
+    char ID1[256];
+    char ID2[256];
+    long long SommeID = 0;
+    
+    getID(ID1, FICHIER);
+    while(ID1[0]!='\0'){
+        getID(ID2, FICHIER);
+        verifID(ID1, ID2, &SommeID);
+        getID(ID1, FICHIER);
+    } 
+    
+    printf("%lld\n", SommeID);
+    
+    fclose(FICHIER);
+    return 0;
 }
+
+//Ce que j'ai appris : 
