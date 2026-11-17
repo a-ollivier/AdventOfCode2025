@@ -16,7 +16,7 @@ int main(void) {
     char tableau[LIGNES][COLONNES];
     int i = 0, j = 0;
     int c;
-
+    
     while ((c = fgetc(FICHIER)) != EOF) {
 
         if (i >= LIGNES) {
